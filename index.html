@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЛИТЕРА · независимая шрифтовая мастерская</title>
+<meta name="description" content="ЛИТЕРА — независимая шрифтовая мастерская. Наборные гарнитуры для кириллицы: дисплейные, текстовые, антиква и моноширинные. Живой тестер, таблица глифов, лицензии.">
+<meta name="theme-color" content="#15161a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ЛИТЕРА · шрифтовая мастерская">
+<meta property="og:description" content="Кириллица, нарисованная вручную. Четыре гарнитуры, живой наборный тестер и таблица знаков.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&family=Manrope:wght@300..800&family=Playfair+Display:ital,wght@0,400..900;1,400..700&family=JetBrains+Mono:wght@100..800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --paper:#f1f2f0; --paper-2:#e7e9e5; --paper-3:#dde0db;
+  --ink:#15161a; --ink-2:#3c3e44; --ink-faint:#646670;
+  --line:#d3d6cf; --line-2:#c4c7c0;
+  --line-ink:rgba(255,255,255,.15); --ink-faint-on:rgba(255,255,255,.5);
+  --accent:#1f3aff; --accent-deep:#1a31d6; --accent-on:#7d92ff;
+  --r:4px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --wrap:1280px;
+  --pad:clamp(20px,4vw,40px);
+}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:clip}
+body{
+  font-family:"Manrope",system-ui,sans-serif;
+  background:var(--paper); color:var(--ink);
+  line-height:1.6; letter-spacing:-.005em;
+  overflow-x:clip; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+::selection{background:var(--accent); color:#fff}
+a{color:inherit; text-decoration:none}
+button{font:inherit; color:inherit; cursor:pointer; background:none; border:none}
+input,select,textarea{font:inherit; color:inherit}
+img{max-width:100%; display:block}
+
+.skip{position:absolute; left:-999px; top:0; background:var(--ink); color:var(--paper); padding:10px 16px; z-index:200; border-radius:var(--r)}
+.skip:focus{left:12px; top:12px}
+
+.wrap{max-width:var(--wrap); margin:0 auto; padding:0 var(--pad)}
+.f-kontur{font-family:"Unbounded",sans-serif; font-weight:600}
+.f-nevsky{font-family:"Manrope",sans-serif; font-weight:600}
+.f-lyadov{font-family:"Playfair Display",serif; font-weight:600}
+.f-lyadov.it{font-style:italic}
+.f-terminal{font-family:"JetBrains Mono",monospace; font-weight:500}
+.hl{color:var(--accent)}
+
+/* progress */
+.progress{position:fixed; left:0; top:0; height:3px; width:100%; transform:scaleX(0); transform-origin:0 50%; background:var(--accent); z-index:120; will-change:transform}
+
+/* header */
+.head{position:sticky; top:0; z-index:100; backdrop-filter:saturate(1.4) blur(12px); background:color-mix(in srgb, var(--paper) 84%, transparent); border-bottom:1px solid var(--line)}
+.head .wrap{display:flex; align-items:center; justify-content:space-between; height:64px}
+.brand{font-family:"Unbounded",sans-serif; font-weight:700; font-size:19px; letter-spacing:.03em; display:flex; align-items:center; gap:9px}
+.brand .dot{width:8px; height:8px; background:var(--accent); border-radius:50%; display:inline-block}
+.nav{display:flex; align-items:center; gap:28px}
+.nav a{font-size:14px; color:var(--ink-2); font-weight:500; position:relative; transition:color .25s var(--ease)}
+.nav a::after{content:""; position:absolute; left:0; right:100%; bottom:-5px; height:2px; background:var(--accent); transition:right .3s var(--ease)}
+.nav a:hover{color:var(--ink)} .nav a:hover::after{right:0}
+.nav .cta{padding:8px 16px; background:var(--ink); color:var(--paper); border-radius:var(--r); font-weight:600; transition:transform .2s var(--ease), background .25s var(--ease)}
+.nav .cta::after{display:none}
+.nav .cta:hover{background:var(--accent); color:#fff}
+.nav .cta:active{transform:scale(.97)}
+.burger{display:none}
+
+/* plate scaffold */
+.plate{position:relative; padding:clamp(74px,11vh,128px) 0}
+.plate.dark{background:var(--ink); color:var(--paper)}
+.plate.dark .face-cls,.plate.dark .face-meta span,.plate.dark .rh{color:var(--ink-faint-on)}
+.plate.dark .face-set{color:rgba(255,255,255,.82)}
+.plate.dark .face-para{color:rgba(255,255,255,.74)}
+.plate.dark .face-top,.plate.dark .plate-head,.plate.dark .face-meta span{border-color:var(--line-ink)}
+.plate.dark .hl{color:var(--accent-on)}
+
+.plate-head{display:flex; justify-content:space-between; align-items:baseline; gap:20px; border-bottom:1px solid var(--line); padding-bottom:clamp(15px,2vw,22px); margin-bottom:clamp(30px,4vw,52px)}
+.plate-head h2{font-family:"Unbounded",sans-serif; font-weight:600; font-size:clamp(27px,4.4vw,52px); letter-spacing:-.025em; line-height:1.02}
+.plate-head .rh{font-family:"JetBrains Mono",monospace; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); white-space:nowrap}
+.lede{font-size:clamp(16px,1.5vw,19px); color:var(--ink-2); max-width:62ch; line-height:1.66}
+
+/* cover — the type IS the layout */
+.cover{min-height:100dvh; display:flex; flex-direction:column; justify-content:space-between; padding:clamp(96px,16vh,150px) var(--pad) clamp(28px,5vh,52px)}
+.cover-rail{display:flex; justify-content:space-between; gap:18px; flex-wrap:wrap; font-family:"JetBrains Mono",monospace; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint)}
+.cover-rail.top{padding-bottom:18px; border-bottom:1px solid var(--line)}
+.cover-rail.bot{padding-top:18px; border-top:1px solid var(--line)}
+.cover-fall{display:flex; flex-direction:column; gap:clamp(2px,.6vw,8px); padding:clamp(20px,4vh,46px) 0; flex:1; justify-content:center}
+.cf{display:block; line-height:.86; letter-spacing:-.03em; overflow-wrap:anywhere; font-size:var(--s)}
+.cf.f-lyadov{letter-spacing:-.01em}
+
+/* alphabet ribbon */
+.ribbon{background:var(--accent); color:#fff; overflow:hidden; padding:15px 0; border-top:1px solid var(--accent-deep); border-bottom:1px solid var(--accent-deep)}
+.ribbon-track{display:flex; gap:0; white-space:nowrap; width:max-content; animation:slide 34s linear infinite; will-change:transform}
+.ribbon-track span{font-family:"Unbounded",sans-serif; font-size:25px; font-weight:500; padding:0 24px; letter-spacing:.01em}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* face plates */
+.face-top{display:flex; justify-content:space-between; align-items:flex-end; gap:24px; border-bottom:1px solid var(--line); padding-bottom:clamp(16px,2vw,24px)}
+.face-name{font-family:"Unbounded",sans-serif; font-weight:600; font-size:clamp(34px,6vw,80px); letter-spacing:-.035em; line-height:.92}
+.face-cls{font-family:"JetBrains Mono",monospace; font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); text-align:right; line-height:1.75}
+.face-word{font-size:clamp(58px,15.5vw,182px); line-height:.84; letter-spacing:-.035em; margin:clamp(22px,4.4vw,52px) 0 clamp(16px,2.6vw,30px); overflow-wrap:anywhere}
+.face-set{font-size:clamp(15px,2.5vw,32px); line-height:1.4; letter-spacing:.005em; color:var(--ink-2); overflow-wrap:anywhere}
+.face-meta{display:flex; gap:9px; flex-wrap:wrap; font-family:"JetBrains Mono",monospace; font-size:12px; color:var(--ink-faint); margin-top:clamp(24px,3.4vw,40px)}
+.face-meta span{border:1px solid var(--line-2); padding:4px 11px; border-radius:100px}
+.face-para{font-size:clamp(16px,1.5vw,19px); line-height:1.72; max-width:60ch; color:var(--ink-2); margin-top:clamp(24px,3.4vw,40px)}
+
+/* weight waterfall (within Контур) */
+.wt{margin-top:clamp(28px,4vw,46px); border-top:1px solid var(--line)}
+.wt-row{display:grid; grid-template-columns:minmax(120px,.34fr) 1fr; gap:24px; align-items:baseline; padding:clamp(11px,1.4vw,17px) 0; border-bottom:1px solid var(--line)}
+.wt-row .wl{font-family:"JetBrains Mono",monospace; font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint)}
+.wt-row .wl b{display:block; color:var(--ink-2); font-weight:600; letter-spacing:0; text-transform:none; font-family:"Manrope"; font-size:14px; margin-bottom:2px}
+.wt-row .ws{font-family:"Unbounded",sans-serif; font-size:clamp(24px,5.4vw,54px); line-height:1; letter-spacing:-.02em; text-align:right; transition:color .25s var(--ease)}
+.wt-row:hover .ws{color:var(--accent)}
+
+/* Лядов quote */
+.face-quote{font-family:"Playfair Display",serif; font-style:italic; font-weight:500; font-size:clamp(25px,4.3vw,58px); line-height:1.16; letter-spacing:-.01em; max-width:22ch; margin:clamp(26px,4.6vw,52px) 0 0; text-wrap:balance}
+.face-quote .src{display:block; font-family:"JetBrains Mono",monospace; font-style:normal; font-weight:400; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); margin-top:22px}
+
+/* Терминал code specimen */
+.code{font-family:"JetBrains Mono",monospace; font-size:clamp(13px,1.55vw,17px); line-height:1.95; background:rgba(255,255,255,.045); border:1px solid var(--line-ink); border-radius:var(--r); padding:clamp(18px,2.6vw,30px); overflow-x:auto; margin:clamp(26px,4.4vw,44px) 0 0}
+.code .cl{display:grid; grid-template-columns:30px 1fr; gap:18px; white-space:pre}
+.code .n{color:rgba(255,255,255,.3); text-align:right; user-select:none}
+.code .k{color:var(--accent-on)}
+.code .s{color:rgba(255,255,255,.92)}
+.code .c{color:rgba(255,255,255,.4)}
+
+/* tester */
+.tester{background:var(--paper-2); border-radius:calc(var(--r)*2); border:1px solid var(--line); overflow:hidden}
+.t-tabs{display:flex; flex-wrap:wrap; gap:2px; padding:14px 14px 0}
+.t-tab{padding:10px 18px; font-size:14px; font-weight:600; color:var(--ink-2); border-radius:var(--r) var(--r) 0 0; transition:background .2s var(--ease), color .2s var(--ease)}
+.t-tab[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+.t-tab:hover:not([aria-pressed="true"]){background:var(--paper-3)}
+.t-stage{padding:30px 30px 8px; min-height:200px; display:flex; align-items:center}
+.t-specimen{width:100%; font-family:"Unbounded",sans-serif; font-size:96px; font-weight:600; line-height:1.05; letter-spacing:0; color:var(--ink); outline:none; overflow-wrap:anywhere; border-radius:var(--r)}
+.t-specimen:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+.t-controls{display:grid; grid-template-columns:repeat(4,1fr); gap:26px; padding:24px 30px 30px; border-top:1px solid var(--line)}
+.ctrl label{display:flex; justify-content:space-between; align-items:baseline; font-family:"JetBrains Mono",monospace; font-size:12px; letter-spacing:.04em; color:var(--ink-2); text-transform:uppercase}
+.ctrl label b{font-size:14px; color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums}
+.ctrl input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:3px; background:var(--line-2); border-radius:100px; margin-top:14px; outline:none}
+.ctrl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:var(--accent); cursor:pointer; border:2px solid var(--paper-2); transition:transform .15s var(--ease)}
+.ctrl input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.18)}
+.ctrl input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:var(--accent); cursor:pointer; border:2px solid var(--paper-2)}
+.ctrl input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 40%,transparent)}
+.t-foot{display:flex; justify-content:space-between; align-items:center; padding:0 30px 26px; flex-wrap:wrap; gap:14px}
+.t-hint{font-size:13.5px; color:var(--ink-faint)}
+.t-reset{font-family:"JetBrains Mono",monospace; font-size:12.5px; font-weight:600; color:var(--ink-2); border:1px solid var(--line-2); padding:9px 16px; border-radius:var(--r); letter-spacing:.04em; transition:border-color .2s var(--ease), color .2s var(--ease), transform .15s var(--ease)}
+.t-reset:hover{border-color:var(--ink); color:var(--ink)}
+.t-reset:active{transform:scale(.97)}
+
+/* glyphs */
+.glyph-grid-wrap{display:grid; grid-template-columns:.84fr 1.16fr; gap:38px; align-items:start}
+.glyph-feature{background:var(--ink); border-radius:calc(var(--r)*2); aspect-ratio:1/1.08; display:flex; flex-direction:column; justify-content:center; align-items:center; position:sticky; top:84px; color:var(--paper)}
+.glyph-feature .gf-big{font-family:"Unbounded",sans-serif; font-weight:600; font-size:clamp(160px,26vw,260px); line-height:1; color:var(--paper)}
+.glyph-feature .gf-meta{position:absolute; bottom:22px; left:24px; right:24px; display:flex; justify-content:space-between; font-family:"JetBrains Mono",monospace; font-size:12.5px; color:var(--paper); opacity:.62; letter-spacing:.04em}
+.glyph-feature .gf-tag{position:absolute; top:22px; left:24px; font-family:"JetBrains Mono",monospace; font-size:11.5px; letter-spacing:.1em; opacity:.5}
+.glyph-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(62px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--r); overflow:hidden}
+.gcell{aspect-ratio:1; background:var(--paper); display:flex; align-items:center; justify-content:center; font-family:"Unbounded",sans-serif; font-weight:500; font-size:24px; color:var(--ink); transition:background .15s var(--ease), color .15s var(--ease)}
+.gcell:hover{background:var(--accent); color:#fff}
+.gcell[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+.gcell:focus-visible{outline:2px solid var(--accent); outline-offset:-2px; z-index:2}
+
+/* licensing — de-carded price ledger */
+.lic-ledger{border-top:1px solid var(--ink)}
+.lic-row{display:grid; grid-template-columns:clamp(150px,20vw,260px) 1fr auto auto; gap:clamp(16px,3vw,44px); align-items:baseline; padding:clamp(20px,3vw,34px) 6px; border-bottom:1px solid var(--line); transition:background-color .3s var(--ease)}
+.lic-row:hover{background:var(--paper-2)}
+.lic-row .tier{font-family:"Unbounded",sans-serif; font-weight:600; font-size:clamp(21px,3vw,34px); letter-spacing:-.02em; line-height:1; transition:color .3s var(--ease), transform .3s var(--ease)}
+.lic-row:hover .tier{color:var(--accent); transform:translateX(5px)}
+.lic-row .tier em{font-style:normal; display:block; font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent-deep); margin-top:9px; font-weight:600}
+.lic-row .desc{color:var(--ink-2); font-size:14.5px; line-height:1.5; max-width:38ch}
+.lic-row .pr{font-family:"Unbounded",sans-serif; font-weight:600; font-size:clamp(18px,2vw,25px); letter-spacing:-.02em; font-variant-numeric:tabular-nums; white-space:nowrap; align-self:center}
+.lic-row .pr small{font-family:"Manrope"; font-weight:400; color:var(--ink-faint); font-size:13px; letter-spacing:0}
+.lic-row .pick{align-self:center; padding:11px 20px; border:1px solid var(--line-2); border-radius:var(--r); font-weight:600; font-size:14px; white-space:nowrap; transition:background .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), transform .15s var(--ease)}
+.lic-row .pick:hover{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+.lic-row.feat .pick{background:var(--accent); color:#fff; border-color:var(--accent)}
+.lic-row.feat .pick:hover{background:var(--accent-deep); border-color:var(--accent-deep)}
+.lic-row .pick:active{transform:scale(.97)}
+
+/* order */
+.order-grid{display:grid; grid-template-columns:.85fr 1.15fr; gap:56px; align-items:start}
+.order-aside h2{font-family:"Unbounded",sans-serif; font-weight:600; font-size:clamp(28px,4.4vw,52px); letter-spacing:-.025em; line-height:1.02}
+.order-aside .lede{margin-top:18px}
+.order-aside .contact-line{font-family:"JetBrains Mono",monospace; font-size:13.5px; color:var(--ink-2); margin-top:28px; display:flex; flex-direction:column; gap:10px}
+.order-aside .contact-line a{display:inline-flex; gap:9px; align-items:center; transition:color .2s var(--ease)}
+.order-aside .contact-line a:hover{color:var(--accent)}
+form .field{margin-bottom:20px}
+form label.fl{display:block; font-size:13px; font-weight:600; color:var(--ink-2); margin-bottom:8px; letter-spacing:.01em}
+form .req{color:var(--accent)}
+form input,form select,form textarea{width:100%; padding:14px 16px; background:var(--paper-2); border:1px solid var(--line); border-radius:var(--r); font-size:15px; transition:border-color .2s var(--ease), box-shadow .2s var(--ease)}
+form textarea{resize:vertical; min-height:110px}
+form input:focus,form select:focus,form textarea:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+form input.err,form select.err{border-color:#c2362f; box-shadow:0 0 0 3px color-mix(in srgb,#c2362f 14%,transparent)}
+.field .msg{font-size:12.5px; color:#c2362f; margin-top:6px; min-height:1px}
+.submit{width:100%; padding:16px; background:var(--accent); color:#fff; border-radius:var(--r); font-weight:600; font-size:15.5px; transition:background .25s var(--ease), transform .15s var(--ease)}
+.submit:hover{background:var(--accent-deep)}
+.submit:active{transform:scale(.99)}
+.form-ok{display:none; padding:18px 20px; background:var(--ink); color:var(--paper); border-radius:var(--r); font-size:15px; line-height:1.5; margin-top:6px}
+.form-ok.show{display:block}
+
+/* footer */
+.foot{background:var(--ink); color:var(--paper); padding:80px 0 40px}
+.foot .top{display:grid; grid-template-columns:1.5fr 1fr 1fr 1fr; gap:36px; padding-bottom:50px; border-bottom:1px solid rgba(255,255,255,.12)}
+.foot .bigmark{font-family:"Unbounded",sans-serif; font-size:clamp(44px,8vw,92px); font-weight:700; letter-spacing:-.03em; line-height:.9}
+.foot .bigmark em{color:var(--accent-on); font-style:normal}
+.foot .ftag{color:rgba(255,255,255,.55); font-size:14.5px; margin-top:18px; max-width:30ch; font-family:"Manrope"}
+.foot h4{font-family:"JetBrains Mono",monospace; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,255,255,.5); margin-bottom:16px; font-weight:600}
+.foot ul{list-style:none; display:flex; flex-direction:column; gap:11px}
+.foot ul a{color:rgba(255,255,255,.82); font-size:14.5px; transition:color .2s var(--ease)}
+.foot ul a:hover{color:var(--accent-on)}
+.foot .bot{display:flex; justify-content:space-between; padding-top:28px; flex-wrap:wrap; gap:12px; font-size:13px; color:rgba(255,255,255,.5); font-family:"JetBrains Mono",monospace; letter-spacing:.02em}
+
+/* reveal */
+.rv{opacity:0; transform:translateY(24px); transition:opacity .7s var(--ease), transform .7s var(--ease)}
+.rv.in{opacity:1; transform:none}
+
+@media (max-width:1080px){
+  .glyph-grid-wrap{grid-template-columns:1fr; gap:26px}
+  .glyph-feature{aspect-ratio:16/9; max-height:300px; position:static}
+  .order-grid{grid-template-columns:1fr; gap:34px}
+}
+@media (max-width:768px){
+  .plate{padding:74px 0}
+  .nav{display:none}
+  .burger{display:flex; flex-direction:column; gap:5px; padding:8px}
+  .burger span{width:24px; height:2px; background:var(--ink); display:block; transition:transform .3s var(--ease), opacity .3s var(--ease)}
+  .nav.open{display:flex; position:fixed; inset:64px 0 auto 0; flex-direction:column; background:var(--paper); padding:24px 28px; gap:20px; border-bottom:1px solid var(--line); z-index:99}
+  .nav.open a{font-size:17px}
+  .nav.open .cta{align-self:flex-start}
+  .face-top{flex-direction:column; align-items:flex-start; gap:12px}
+  .face-cls{text-align:left}
+  .wt-row{grid-template-columns:1fr auto; gap:16px}
+  .t-controls{grid-template-columns:repeat(2,1fr); gap:22px}
+  .t-specimen{font-size:64px}
+  .t-stage{padding:24px 20px 6px; min-height:150px}
+  .t-tabs,.t-controls,.t-foot{padding-left:18px; padding-right:18px}
+  .lic-row{grid-template-columns:1fr auto; gap:14px 18px; align-items:center}
+  .lic-row .desc{grid-column:1/-1; order:3}
+  .lic-row .pick{grid-column:1/-1; order:4; justify-self:start}
+  .foot .top{grid-template-columns:1fr 1fr; gap:30px}
+  .foot .bigmark{grid-column:1/-1}
+}
+@media (max-width:520px){
+  .glyph-grid{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}
+  .gcell{font-size:19px}
+  .t-controls{grid-template-columns:1fr}
+  .t-specimen{font-size:48px}
+  .lic-row{grid-template-columns:1fr; gap:10px}
+  .lic-row .pr{order:2}
+}
+@media (prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto !important}
+  .ribbon-track{animation:none !important}
+  .breathe{animation:none !important; font-variation-settings:"wght" 600}
+  .rv{opacity:1; transform:none; transition:none}
+  .wt-row .ws,.lic-row .tier{transition:none}
+}
+.breathe{animation:breathe 7.5s ease-in-out infinite}
+@keyframes breathe{0%,100%{font-variation-settings:"wght" 300}50%{font-variation-settings:"wght" 760}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">К основному содержанию</a>
+<div class="progress" id="progress"></div>
+
+<header class="head">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="ЛИТЕРА, на главную"><span class="dot"></span>ЛИТЕРА</a>
+    <nav class="nav" id="nav" aria-label="Основная навигация">
+      <a href="#shrifty">Гарнитуры</a>
+      <a href="#tester">Тестер</a>
+      <a href="#glify">Глифы</a>
+      <a href="#litsenzii">Лицензии</a>
+      <a class="cta" href="#zakaz">Заказать</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Меню" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- COVER: the foundry statement set as a waterfall across all four faces -->
+<section class="cover wrap" id="top">
+  <div class="cover-rail top">
+    <span>ЛИТЕРА — независимая шрифтовая мастерская</span>
+    <span>Осн. 2014 · Москва</span>
+  </div>
+  <div class="cover-fall" role="img" aria-label="Шрифт — это характер, отлитый в букве. Образец четырёх гарнитур мастерской.">
+    <span class="cf f-kontur hl" style="--s:clamp(56px,15vw,200px)">Шрифт —</span>
+    <span class="cf f-nevsky" style="--s:clamp(40px,11vw,150px)">это характер,</span>
+    <span class="cf f-lyadov it" style="--s:clamp(34px,9.5vw,128px)">отлитый</span>
+    <span class="cf f-terminal" style="--s:clamp(26px,6.6vw,90px)">в букве.</span>
+  </div>
+  <div class="cover-rail bot">
+    <span>4 гарнитуры · 31 начертание · 1 240 знаков</span>
+    <span>Контур · Невский · Лядов · Терминал</span>
+  </div>
+</section>
+
+<div class="ribbon" aria-hidden="true">
+  <div class="ribbon-track" id="ribbon">
+    <span>Аа</span><span>Бб</span><span>Вв</span><span>Гг</span><span>Дд</span><span>Ее</span><span>Ёё</span><span>Жж</span><span>Зз</span><span>Ии</span><span>Йй</span><span>Кк</span><span>Лл</span><span>Мм</span><span>Нн</span><span>Оо</span><span>Пп</span><span>Рр</span><span>Сс</span><span>Тт</span><span>Уу</span><span>Фф</span><span>Хх</span><span>Цц</span><span>Чч</span><span>Шш</span><span>Щщ</span><span>Ъъ</span><span>Ыы</span><span>Ьь</span><span>Ээ</span><span>Юю</span><span>Яя</span>
+  </div>
+</div>
+
+<!-- FACE 1 · КОНТУР — display, light ground; weight waterfall folded in -->
+<section class="plate face" id="shrifty">
+  <div class="wrap">
+    <div class="face-top">
+      <h2 class="face-name f-kontur">Контур</h2>
+      <div class="face-cls">Дисплейная · геометрическая<br>8 начертаний · 2019 · RU/EN</div>
+    </div>
+    <div class="face-word f-kontur breathe" aria-hidden="true">Витрина</div>
+    <div class="face-set f-kontur"><span class="hl">Аа</span>БбВвГгДдЕеЁёЖжЗзИиЙйКкЛлМмНнОоПпРрСсТтУуФфХхЦцЧчШшЩщЪъЫыЬьЭэЮюЯя 0123456789</div>
+    <div class="wt" aria-label="Начертания Контура от тонкого до чёрного">
+      <div class="wt-row"><span class="wl"><b>Тонкое</b>wght 200</span><span class="ws f-kontur" style="font-variation-settings:'wght' 200">Литера</span></div>
+      <div class="wt-row"><span class="wl"><b>Светлое</b>wght 300</span><span class="ws f-kontur" style="font-variation-settings:'wght' 300">Литера</span></div>
+      <div class="wt-row"><span class="wl"><b>Книжное</b>wght 400</span><span class="ws f-kontur" style="font-variation-settings:'wght' 400">Литера</span></div>
+      <div class="wt-row"><span class="wl"><b>Среднее</b>wght 500</span><span class="ws f-kontur" style="font-variation-settings:'wght' 500">Литера</span></div>
+      <div class="wt-row"><span class="wl"><b>Полужирное</b>wght 600</span><span class="ws f-kontur" style="font-variation-settings:'wght' 600">Литера</span></div>
+      <div class="wt-row"><span class="wl"><b>Жирное</b>wght 700</span><span class="ws f-kontur" style="font-variation-settings:'wght' 700">Литера</span></div>
+      <div class="wt-row"><span class="wl"><b>Сверхжирное</b>wght 800</span><span class="ws f-kontur" style="font-variation-settings:'wght' 800">Литера</span></div>
+      <div class="wt-row"><span class="wl"><b>Чёрное</b>wght 900</span><span class="ws f-kontur" style="font-variation-settings:'wght' 900">Литера</span></div>
+    </div>
+    <div class="face-meta"><span>Вывески</span><span>Заголовки</span><span>Плакат</span><span>Переменная ось веса</span></div>
+  </div>
+</section>
+
+<!-- FACE 2 · НЕВСКИЙ — text grotesk, dark ground; reading specimen -->
+<section class="plate face dark">
+  <div class="wrap">
+    <div class="face-top">
+      <h2 class="face-name f-nevsky">Невский</h2>
+      <div class="face-cls">Гротеск · текстовая<br>9 начертаний · 2021 · RU/EN</div>
+    </div>
+    <div class="face-word f-nevsky" aria-hidden="true">Содержание</div>
+    <div class="face-set f-nevsky"><span class="hl">Аа</span>БбВвГгДдЕеЁёЖжЗзИиЙйКкЛлМмНнОоПпРрСсТтУуФфХхЦцЧчШшЩщЪъЫыЬьЭэЮюЯя 0123456789</div>
+    <p class="face-para">ЛИТЕРА рисует наборные гарнитуры для кириллицы: от газетного текста до вывесок и экранных интерфейсов. Невский держит длинную колонку и мелкий кегль; каждый знак мы проверяем в реальном наборе, а не только в витрине. Ровный ритм, открытые формы, чистый штрих без лишних деталей. Буква работает там, где её не замечают.</p>
+    <div class="face-meta"><span>Бегущий текст</span><span>Интерфейсы</span><span>Пресса</span><span>Кегль 8–14</span></div>
+  </div>
+</section>
+
+<!-- FACE 3 · ЛЯДОВ — high-contrast antiqua, light ground; literary quote -->
+<section class="plate face">
+  <div class="wrap">
+    <div class="face-top">
+      <h2 class="face-name f-lyadov">Лядов</h2>
+      <div class="face-cls">Антиква · высококонтрастная<br>6 начертаний · курсив · 2017</div>
+    </div>
+    <div class="face-word f-lyadov it" aria-hidden="true">Литература</div>
+    <blockquote class="face-quote f-lyadov it">Буква — это жест, застывший в металле и свете.<span class="src f-lyadov">Из устава мастерской, 2014</span></blockquote>
+    <div class="face-set f-lyadov" style="margin-top:clamp(26px,4vw,46px)"><span class="hl">Аа</span>БбВвГгДдЕеЁёЖжЗзИиЙйКкЛлМмНнОоПпРрСсТтУуФфХхЦцЧчШшЩщЪъЫыЬьЭэЮюЯя</div>
+    <div class="face-meta"><span>Книги</span><span>Поэзия</span><span>Афиша</span><span>Прямой и курсив</span></div>
+  </div>
+</section>
+
+<!-- FACE 4 · ТЕРМИНАЛ — monospace, dark ground; code specimen -->
+<section class="plate face dark">
+  <div class="wrap">
+    <div class="face-top">
+      <h2 class="face-name f-terminal">Терминал</h2>
+      <div class="face-cls">Моноширинная · для кода<br>8 начертаний · 2023</div>
+    </div>
+    <div class="face-word f-terminal" aria-hidden="true">Регистр</div>
+    <div class="code" role="img" aria-label="Образец моноширинной гарнитуры Терминал: фрагмент подключения шрифта">
+      <div class="cl"><span class="n">1</span><span><span class="k">@font-face</span> {</span></div>
+      <div class="cl"><span class="n">2</span><span>  font-family: <span class="s">"Терминал"</span>;</span></div>
+      <div class="cl"><span class="n">3</span><span>  src: <span class="k">url</span>(<span class="s">"terminal.woff2"</span>);</span></div>
+      <div class="cl"><span class="n">4</span><span>  font-weight: <span class="s">200 800</span>;</span></div>
+      <div class="cl"><span class="n">5</span><span>}</span></div>
+      <div class="cl"><span class="n">6</span><span class="c">/* Аа Бб Вв · 0123456789 · №=&gt;&lt;-§¶ */</span></div>
+    </div>
+    <div class="face-set f-terminal" style="font-size:clamp(14px,2vw,24px)">Аа Бб Вв Гг Дд Ее · 0123456789 · ( ) [ ] { } &lt; &gt; / \ | № § ¶</div>
+    <div class="face-meta"><span>Код</span><span>Таблицы</span><span>Терминал</span><span>Равная ширина</span></div>
+  </div>
+</section>
+
+<!-- TESTER -->
+<section class="plate" id="tester" style="background:var(--paper-2)">
+  <div class="wrap">
+    <div class="plate-head">
+      <h2>Наберите свою строку</h2>
+      <span class="rh">Наборная касса</span>
+    </div>
+    <p class="lede rv" style="margin:-22px 0 30px">Выберите гарнитуру и подберите параметры. Текст в поле можно редактировать прямо здесь.</p>
+    <div class="tester rv" style="background:var(--paper)">
+      <div class="t-tabs" role="tablist" aria-label="Выбор гарнитуры">
+        <button class="t-tab" data-font="kontur" aria-pressed="true">Контур</button>
+        <button class="t-tab" data-font="nevsky" aria-pressed="false">Невский</button>
+        <button class="t-tab" data-font="lyadov" aria-pressed="false">Лядов</button>
+        <button class="t-tab" data-font="terminal" aria-pressed="false">Терминал</button>
+      </div>
+      <div class="t-stage">
+        <div class="t-specimen" id="specimen" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Образец текста для набора">Съешь же ещё этих мягких французских булок</div>
+      </div>
+      <div class="t-controls">
+        <div class="ctrl">
+          <label for="r-size">Кегль <b id="v-size">96 px</b></label>
+          <input type="range" id="r-size" min="32" max="200" value="96" aria-label="Кегль в пикселях">
+        </div>
+        <div class="ctrl">
+          <label for="r-weight">Насыщенность <b id="v-weight">600</b></label>
+          <input type="range" id="r-weight" min="200" max="900" step="10" value="600" aria-label="Насыщенность">
+        </div>
+        <div class="ctrl">
+          <label for="r-track">Трекинг <b id="v-track">0.00 em</b></label>
+          <input type="range" id="r-track" min="-5" max="20" value="0" aria-label="Межбуквенное расстояние">
+        </div>
+        <div class="ctrl">
+          <label for="r-lead">Интерлиньяж <b id="v-lead">1.05</b></label>
+          <input type="range" id="r-lead" min="90" max="170" value="105" aria-label="Интерлиньяж">
+        </div>
+      </div>
+      <div class="t-foot">
+        <span class="t-hint">Параметры применяются мгновенно и ни на что не влияют, кроме поля выше.</span>
+        <button class="t-reset" id="reset">Сбросить</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GLYPHS -->
+<section class="plate" id="glify">
+  <div class="wrap">
+    <div class="plate-head">
+      <h2>Каждый знак на своём месте</h2>
+      <span class="rh">Таблица знаков</span>
+    </div>
+    <div class="glyph-grid-wrap">
+      <div class="glyph-feature rv" aria-hidden="true">
+        <span class="gf-tag">КОНТУР · 600</span>
+        <span class="gf-big" id="gf-big">Я</span>
+        <span class="gf-meta"><span id="gf-name">прописная Я</span><span id="gf-code">U+042F</span></span>
+      </div>
+      <div class="glyph-grid rv" id="glyphGrid" role="group" aria-label="Таблица знаков, нажмите для увеличения"></div>
+    </div>
+  </div>
+</section>
+
+<!-- LICENSING — price ledger -->
+<section class="plate" id="litsenzii" style="background:var(--paper-2)">
+  <div class="wrap">
+    <div class="plate-head">
+      <h2>Лицензии</h2>
+      <span class="rh">Прайс-лист</span>
+    </div>
+    <div class="lic-ledger">
+      <div class="lic-row rv">
+        <div class="tier">Десктоп</div>
+        <div class="desc">Для макетов, печати и личных проектов. Форматы OTF и TTF, одно рабочее место, бессрочно.</div>
+        <div class="pr">4 900 ₽ <small>/ нач.</small></div>
+        <button class="pick" data-license="Десктоп">Запросить</button>
+      </div>
+      <div class="lic-row feat rv">
+        <div class="tier">Веб<em>рекомендуем</em></div>
+        <div class="desc">Для сайтов, приложений и рассылок. WOFF2 и подключение, до 500 000 показов в месяц, самостоятельный хостинг.</div>
+        <div class="pr">7 500 ₽ <small>/ нач.</small></div>
+        <button class="pick" data-license="Веб">Запросить</button>
+      </div>
+      <div class="lic-row rv">
+        <div class="tier">Бренд</div>
+        <div class="desc">Полные права для айдентики и продукта. Все форматы, логотип и фирменный стиль, договор и доработка под задачу.</div>
+        <div class="pr">Индивидуально</div>
+        <button class="pick" data-license="Бренд">Обсудить</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER -->
+<section class="plate" id="zakaz">
+  <div class="wrap">
+    <div class="order-grid">
+      <div class="order-aside">
+        <h2 class="rv">Запросить шрифт</h2>
+        <p class="lede rv">Расскажите о проекте: пришлём пробный набор, расчёт лицензии и образцы в нужном начертании. Отвечаем в течение двух рабочих дней.</p>
+        <div class="contact-line rv">
+          <a href="mailto:hello@litera.type"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> hello@litera.type</a>
+          <a href="https://t.me/litera" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m22 3-10 9M22 3l-7 18-4-8-8-4 19-6Z"/></svg> Телеграм</a>
+        </div>
+      </div>
+      <div class="order-form rv">
+        <form id="orderForm" novalidate>
+          <div class="field">
+            <label class="fl" for="f-name">Имя или студия <span class="req">*</span></label>
+            <input type="text" id="f-name" name="name" autocomplete="name" placeholder="Анна Велехова">
+            <div class="msg" id="m-name"></div>
+          </div>
+          <div class="field">
+            <label class="fl" for="f-email">Почта <span class="req">*</span></label>
+            <input type="email" id="f-email" name="email" autocomplete="email" placeholder="you@studio.ru">
+            <div class="msg" id="m-email"></div>
+          </div>
+          <div class="field">
+            <label class="fl" for="f-license">Лицензия</label>
+            <select id="f-license" name="license">
+              <option>Десктоп</option>
+              <option selected>Веб</option>
+              <option>Бренд</option>
+              <option>Пока не определился</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="fl" for="f-note">Комментарий</label>
+            <textarea id="f-note" name="note" placeholder="Какие гарнитуры и начертания нужны, для какого проекта…"></textarea>
+          </div>
+          <button class="submit" type="submit">Отправить запрос</button>
+          <div class="form-ok" id="formOk" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="top">
+      <div class="bigmark">ЛИТЕР<em>А</em><p class="ftag">Кириллица, нарисованная вручную. С 2014 года.</p></div>
+      <div>
+        <h4>Навигация</h4>
+        <ul>
+          <li><a href="#shrifty">Гарнитуры</a></li>
+          <li><a href="#tester">Тестер</a></li>
+          <li><a href="#glify">Глифы</a></li>
+          <li><a href="#litsenzii">Лицензии</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Гарнитуры</h4>
+        <ul>
+          <li><a href="#shrifty">Контур</a></li>
+          <li><a href="#shrifty">Невский</a></li>
+          <li><a href="#shrifty">Лядов</a></li>
+          <li><a href="#shrifty">Терминал</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Связь</h4>
+        <ul>
+          <li><a href="mailto:hello@litera.type">hello@litera.type</a></li>
+          <li><a href="https://t.me/litera" target="_blank" rel="noopener noreferrer">Телеграм</a></li>
+          <li><a href="https://behance.net" target="_blank" rel="noopener noreferrer">Behance</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bot">
+      <span>Сайт набран гарнитурами Unbounded, Manrope, Playfair Display и JetBrains&nbsp;Mono.</span>
+      <span>© 2026 ЛИТЕРА · Москва</span>
+    </div>
+    <!-- GO BEYOND attribution -->
+    <style>@import url('https://cdn.jsdelivr.net/npm/@fontsource/sora@5.2.8/800.css');
+    .gb-mark{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 7px;margin-top:22px;padding-top:18px;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);color:inherit;font-size:11.5px;line-height:1.55;letter-spacing:.01em}
+    .gb-mark__note{color:color-mix(in srgb,currentColor 64%,transparent);transition:color .25s}
+    .gb-mark:hover .gb-mark__note{color:color-mix(in srgb,currentColor 90%,transparent)}
+    .gb-mark__wm{font-family:'Sora',system-ui,-apple-system,sans-serif;font-weight:800;font-size:12.5px;letter-spacing:-.01em;color:currentColor}
+    .gb-mark__arr{color:color-mix(in srgb,currentColor 72%,transparent);transition:transform .25s}
+    .gb-mark:hover .gb-mark__arr{transform:translate(2px,-2px)}
+    @media (prefers-reduced-motion:reduce){.gb-mark__arr{transition:none}}</style>
+    <a class="gb-mark" href="https://gobeyond-studio.vercel.app/" target="_blank" rel="noopener noreferrer" title="Открыть сайт студии GO BEYOND">
+      <span class="gb-mark__note">Демо-проект. Вымышленная организация. Создан как пример дизайна — продукт</span>
+      <span class="gb-mark__wm">GO&nbsp;BEYOND</span>
+      <span class="gb-mark__arr" aria-hidden="true">↗</span>
+    </a>
+  </div>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* progress */
+  var prog = document.getElementById("progress"), ticking = false;
+  function upd(){
+    var h = document.documentElement;
+    var sc = h.scrollTop / ((h.scrollHeight - h.clientHeight) || 1);
+    prog.style.transform = "scaleX(" + Math.min(1, Math.max(0, sc)) + ")";
+    ticking = false;
+  }
+  addEventListener("scroll", function(){ if(!ticking){ ticking = true; requestAnimationFrame(upd); } }, {passive:true});
+  upd();
+
+  /* reveal */
+  var rvs = document.querySelectorAll(".rv");
+  if("IntersectionObserver" in window && !rm){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, {threshold:.12, rootMargin:"0px 0px -7% 0px"});
+    rvs.forEach(function(el,i){ el.style.transitionDelay = (Math.min(i%6,5)*0.05) + "s"; io.observe(el); });
+  } else {
+    rvs.forEach(function(el){ el.classList.add("in"); });
+  }
+
+  /* ribbon seamless loop */
+  var rb = document.getElementById("ribbon");
+  if(rb){ rb.innerHTML += rb.innerHTML; }
+
+  /* burger */
+  var burger = document.getElementById("burger"), nav = document.getElementById("nav");
+  if(burger){
+    burger.addEventListener("click", function(){
+      var open = nav.classList.toggle("open");
+      burger.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    nav.querySelectorAll("a").forEach(function(a){
+      a.addEventListener("click", function(){ nav.classList.remove("open"); burger.setAttribute("aria-expanded","false"); });
+    });
+  }
+
+  /* type tester */
+  var sp = document.getElementById("specimen");
+  var FONTS = {
+    kontur:'"Unbounded",sans-serif',
+    nevsky:'"Manrope",sans-serif',
+    lyadov:'"Playfair Display",serif',
+    terminal:'"JetBrains Mono",monospace'
+  };
+  var curFont = "kontur";
+  var rSize = document.getElementById("r-size"), rWeight = document.getElementById("r-weight"),
+      rTrack = document.getElementById("r-track"), rLead = document.getElementById("r-lead");
+  var vSize = document.getElementById("v-size"), vWeight = document.getElementById("v-weight"),
+      vTrack = document.getElementById("v-track"), vLead = document.getElementById("v-lead");
+
+  function apply(){
+    var sz = +rSize.value, wt = +rWeight.value, tr = (+rTrack.value)/100, ld = (+rLead.value)/100;
+    sp.style.fontFamily = FONTS[curFont];
+    sp.style.fontSize = sz + "px";
+    sp.style.fontWeight = wt;
+    sp.style.fontVariationSettings = '"wght" ' + wt;
+    sp.style.letterSpacing = tr + "em";
+    sp.style.lineHeight = ld;
+    vSize.textContent = sz + " px";
+    vWeight.textContent = wt;
+    vTrack.textContent = (tr > 0 ? "+" : "") + tr.toFixed(2) + " em";
+    vLead.textContent = ld.toFixed(2);
+  }
+  [rSize, rWeight, rTrack, rLead].forEach(function(r){ r.addEventListener("input", apply); });
+
+  var tabs = document.querySelectorAll(".t-tab");
+  tabs.forEach(function(t){
+    t.addEventListener("click", function(){
+      tabs.forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+      t.setAttribute("aria-pressed","true");
+      curFont = t.getAttribute("data-font");
+      apply();
+    });
+  });
+  document.getElementById("reset").addEventListener("click", function(){
+    rSize.value = 96; rWeight.value = 600; rTrack.value = 0; rLead.value = 105;
+    curFont = "kontur";
+    tabs.forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-font")==="kontur" ? "true" : "false"); });
+    apply();
+  });
+  apply();
+
+  /* glyph grid */
+  var UP = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ",
+      LO = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
+      DG = "0123456789",
+      PU = ".,!?;:«»…№@&%";
+  var grid = document.getElementById("glyphGrid");
+  var gfBig = document.getElementById("gf-big"), gfName = document.getElementById("gf-name"), gfCode = document.getElementById("gf-code");
+  function nameFor(ch){
+    if(UP.indexOf(ch) > -1) return "прописная " + ch;
+    if(LO.indexOf(ch) > -1) return "строчная " + ch;
+    if(DG.indexOf(ch) > -1) return "цифра " + ch;
+    return "знак " + ch;
+  }
+  function codeFor(ch){ return "U+" + ch.codePointAt(0).toString(16).toUpperCase().padStart(4,"0"); }
+  var selectedCh = "Я", selectedEl = null;
+  function showGlyph(ch){
+    gfBig.textContent = ch; gfName.textContent = nameFor(ch); gfCode.textContent = codeFor(ch);
+  }
+  function selectGlyph(ch, el){
+    selectedCh = ch; selectedEl = el || selectedEl;
+    grid.querySelectorAll(".gcell").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
+    if(el) el.setAttribute("aria-pressed","true");
+    showGlyph(ch);
+  }
+  (UP + LO + DG + PU).split("").forEach(function(ch){
+    var b = document.createElement("button");
+    b.className = "gcell"; b.type = "button"; b.textContent = ch;
+    b.setAttribute("aria-label", nameFor(ch)); b.setAttribute("aria-pressed", ch === "Я" ? "true" : "false");
+    if(ch === "Я") selectedEl = b;
+    b.addEventListener("click", function(){ selectGlyph(ch, b); });
+    b.addEventListener("mouseenter", function(){ showGlyph(ch); });
+    b.addEventListener("focus", function(){ showGlyph(ch); });
+    grid.appendChild(b);
+  });
+  grid.addEventListener("mouseleave", function(){ showGlyph(selectedCh); });
+  grid.addEventListener("focusout", function(e){ if(!grid.contains(e.relatedTarget)) showGlyph(selectedCh); });
+
+  /* license -> form */
+  document.querySelectorAll(".pick").forEach(function(p){
+    p.addEventListener("click", function(){
+      var lic = p.getAttribute("data-license");
+      var sel = document.getElementById("f-license");
+      for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value === lic || sel.options[i].text === lic){ sel.selectedIndex = i; break; } }
+      document.getElementById("zakaz").scrollIntoView({behavior: rm ? "auto" : "smooth", block:"start"});
+      setTimeout(function(){ document.getElementById("f-name").focus(); }, rm ? 0 : 480);
+    });
+  });
+
+  /* order form */
+  var form = document.getElementById("orderForm"), ok = document.getElementById("formOk");
+  var mailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function setErr(id, mid, txt){
+    var f = document.getElementById(id), m = document.getElementById(mid);
+    if(txt){ f.classList.add("err"); m.textContent = txt; } else { f.classList.remove("err"); m.textContent = ""; }
+  }
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = document.getElementById("f-name"), email = document.getElementById("f-email");
+    var bad = false;
+    if(!name.value.trim()){ setErr("f-name","m-name","Укажите имя или название студии."); bad = true; } else setErr("f-name","m-name","");
+    if(!mailRe.test(email.value.trim())){ setErr("f-email","m-email","Проверьте адрес почты."); bad = true; } else setErr("f-email","m-email","");
+    if(bad){
+      ok.classList.remove("show");
+      form.querySelector(".submit").textContent = "Отправить запрос";
+      (name.classList.contains("err") ? name : email).focus(); return;
+    }
+    var fn = name.value.trim().split(/[\s,]+/)[0];
+    var lic = document.getElementById("f-license").value;
+    ok.textContent = "Спасибо, " + fn + ". Запрос на лицензию «" + lic + "» принят. Ответим в течение двух рабочих дней.";
+    ok.classList.add("show");
+    form.querySelector(".submit").textContent = "Запрос отправлен";
+    form.reset();
+  });
+})();
+</script>
+</body>
+</html>
